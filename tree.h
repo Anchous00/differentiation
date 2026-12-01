@@ -20,9 +20,9 @@ enum op_t
     SUB = '-',
     MUL = '*',
     DIV = '/',
-    SIN = 4,
-    COS = 5,
-    LN  = 6,
+    SIN = 'nis',
+    COS = 'soc',
+    LN  = 'nl',
     POW = '^'
 };
 
@@ -55,5 +55,6 @@ void save_node( tree_node_t *node, FILE *file           );
 
 void load_tree( tree_node_t **root, const char *filename );
 tree_node_t* load_node( char **buffer, size_t offset );
+bool is_operator( char *buffer );
 
 #endif

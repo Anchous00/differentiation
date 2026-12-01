@@ -102,6 +102,9 @@ void save_node( tree_node_t *node, FILE *file )
                 case COS:
                     fprintf(file, "cos");
                     break;
+                case LN:
+                    fprintf(file, "ln");
+                    break;
                 default:
                     fprintf(file, "%c", node->value.op);
                     break;
@@ -142,11 +145,22 @@ void load_tree( tree_node_t **root, const char *file_name )
     return;
 }
 
+bool is_operator( char *buffer )
+{
+    while (*buffer != '\0')
+    {
+        if (*buffer == '(') return true;
+        if (*buffer == ')') return false;
+        buffer++;
+    }
+    return false;
+}
+
 tree_node_t* load_node( char **buffer, size_t offset )
 {
     size_t i = 1 + offset;
-    //*buffer = *buffer + i + offset;
-    printf("\n\nbuffer %s\n", *buffer + i);
+
+    //printf("\n\nbuffer %s\n", *buffer + i);
     size_t brackets = (*(*buffer + i) == '(');
     i++;
     bool op = false;
@@ -158,30 +172,37 @@ tree_node_t* load_node( char **buffer, size_t offset )
         //printf("brackets %zu\n", brackets);
         i++;
     }
-    op = (*(*buffer + i - 1) == ')');
-    printf("reached <%c>, op is %d\n", *(*buffer + i), op);
+    op = is_operator(*buffer + i);
+    //op = (*(*buffer + i - 1) == ')');
+    //printf("reached <%c>, op is %d\n", *(*buffer + i), op);
     if (op)
     {
         switch (*(*buffer + i))
         {
             case '+':
-                return _ADD(load_node(buffer, 1), load_node(buffer, i + 1));
+                return _ADD(load_node(buffer, 1 + offset), load_node(buffer, i + 1));
             case '*':
-                return _MUL(load_node(buffer, 1), load_node(buffer, i + 1));
+                printf("i am multiplication and my subbuffers %s and %s", *buffer + 1, *buffer + i + 1);
+                return _MUL(load_node(buffer, 1 + offset), load_node(buffer, i + 1));
             case '-':
-                return _SUB(load_node(buffer, 1), load_node(buffer, i + 1));
+                return _SUB(load_node(buffer, 1 + offset), load_node(buffer, i + 1));
             case '/':
-                return _DIV(load_node(buffer, 1), load_node(buffer, i + 1));
+                return _DIV(load_node(buffer, 1 + offset), load_node(buffer, i + 1));
             case '^':
-                return _POW(load_node(buffer, 1), load_node(buffer, i + 1));
-            case 's':
-                if (*(*buffer + i + 1) == 'i' && *(*buffer + i + 2) == 'n')
-                    return _SIN(load_node(buffer, i + 3));
+                return _POW(load_node(buffer, 1 + offset), load_node(buffer, i + 1));
+            case 'i':
+                if (*(*buffer + i - 1) == 's' && *(*buffer + i + 1) == 'n')
+                    return _SIN(load_node(buffer, i + 2));
                 break;
-            case 'c':
-                if (*(*buffer + i + 1) == 'o' && *(*buffer + i + 2) == 's')
-                    return _COS(load_node(buffer, i + 3));
+            case 'o':
+                if (*(*buffer + i - 1) == 'c' && *(*buffer + i + 1) == 's')
+                    return _COS(load_node(buffer, i + 2));
                 break;
+            case 'n':
+                if (*(*buffer + i - 1) == 'l')
+                    return _LN(load_node(buffer, i + 1));
+                break;
+
             default:
                 printf("че за операция %c\n", *(*buffer + i));
                 break;
@@ -263,7 +284,7 @@ bool draw_node( tree_node_t *node, FILE *graph, size_t rank )
                     fprintf(graph, "sin");
                     break;
                 default:
-                    fprintf(graph, "%c", node->value.op);
+                    fprintf(graph, "%s", (char*)(&node->value.op));
                     break;
             }
             break;

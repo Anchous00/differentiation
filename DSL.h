@@ -10,9 +10,9 @@
 #define _DIV(X, Y)  new_node(OP,  (tree_elem_t){.op  = DIV}, (X), (Y))
 #define _POW(X, Y)  new_node(OP,  (tree_elem_t){.op  = POW}, (X), (Y))
 
-#define _SIN(X)     new_node(OP,  (tree_elem_t){.op  = SIN}, _VAR(' '), (X))
-#define _COS(X)     new_node(OP,  (tree_elem_t){.op  = COS}, _VAR(' '), (X))
-#define _LN(X)      new_node(OP,  (tree_elem_t){.op  = LN }, _VAR(' '), (X))
+#define _SIN(X)     new_node(OP,  (tree_elem_t){.op  = SIN}, NULL, (X))
+#define _COS(X)     new_node(OP,  (tree_elem_t){.op  = COS}, NULL, (X))
+#define _LN(X)      new_node(OP,  (tree_elem_t){.op  = LN }, NULL, (X))
 
 #define _DR     diff(node->right)
 #define _DL     diff(node->left)
